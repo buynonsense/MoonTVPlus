@@ -59,6 +59,7 @@ const createNextConfig = (phase) => {
     '@libsql/isomorphic-ws',
     '@libsql/isomorphic-fetch',
     'libsql',
+    'pg',
   ],
 
   experimental: {
@@ -74,6 +75,7 @@ const createNextConfig = (phase) => {
       '@libsql/isomorphic-ws',
       '@libsql/isomorphic-fetch',
       'libsql',
+      'pg',
     ],
   },
 
