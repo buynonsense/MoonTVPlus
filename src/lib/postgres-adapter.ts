@@ -8,7 +8,17 @@
  * 注意：此模块仅在服务端使用，通过 webpack 配置排除客户端打包
  */
 
-import { sql } from '@vercel/postgres';
+import { Pool } from 'pg';
+
+const pool = new Pool({
+  connectionString: process.env.POSTGRES_URL,
+  ssl: { rejectUnauthorized: false },
+  max: 5,
+});
+
+const sql = {
+  query: (text: string, params?: any[]) => pool.query(text, params),
+};
 import { DatabaseAdapter, D1PreparedStatement, D1Result } from './d1-adapter';
 
 /**
