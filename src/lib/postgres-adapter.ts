@@ -8,18 +8,25 @@
  * 注意：此模块仅在服务端使用，通过 webpack 配置排除客户端打包
  */
 
-import pg from 'pg';
+let poolPromise: Promise<any> | null = null;
 
-const { Pool } = pg;
-
-const pool = new Pool({
-  connectionString: process.env.POSTGRES_URL,
-  ssl: { rejectUnauthorized: false },
-  max: 5,
-});
+function getPool(): Promise<any> {
+  if (!poolPromise) {
+    poolPromise = import('pg').then((mod) => {
+      const Pool = (mod as any).Pool || (mod as any).default?.Pool;
+      return new Pool({
+        connectionString: process.env.POSTGRES_URL,
+        ssl: { rejectUnauthorized: false },
+        max: 5,
+      });
+    });
+  }
+  return poolPromise;
+}
 
 const sql = {
-  query: (text: string, params?: any[]) => pool.query(text, params),
+  query: async (text: string, params?: any[]) =>
+    (await getPool()).query(text, params),
 };
 import { DatabaseAdapter, D1PreparedStatement, D1Result } from './d1-adapter';
 
